@@ -6,6 +6,7 @@ This repository is an unofficial fork of `Cyridd/cmpunlocker` v3.1.0. Changes in
 
 - Raised the ReBAR placement anchor in `windows/efi-rust/core/src/rebar.rs` from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB) for the ZX-X99 D3 V1.31 MMIO high window (`MMIO High Base=1T`, `MMIO High Size=256G`).
 - Mirrored the same anchor in the C reference implementation `windows/tools/unlock40x/unlock40x_v70.c` so the Rust C-reference tests stay in sync.
+- Updated the placement assertion in `windows/efi-rust/core/tests/rebar.rs` to expect the 1 TiB anchor instead of a sub-32-GiB placement.
 - Updated the pinned embedded-EFI hash in `windows/tools/inst40hx/efi_upgrade_test.go` and replaced `windows/tools/inst40hx/embed/40HXUNLK.EFI` with the 1 TiB patched EFI (`6159C509…E4662F`).
 - Added `windows/tools/fix-40hx-boot-entry.ps1`: deletes the installer's BCD-only `40HX Unlock` clone, creates a real UEFI `Boot####` entry pointing to `\EFI\40HX\40HXUNLK.EFI`, and places it first in `BootOrder`.
 - Replaced the root README and Windows release-package README with bilingual Chinese/English, Windows-only documentation. The fork does not provide Linux support; upstream Linux files are left unchanged.
