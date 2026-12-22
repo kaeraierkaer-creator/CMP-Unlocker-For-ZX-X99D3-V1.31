@@ -42,7 +42,7 @@ ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO Hig
 
 ### 怎么装
 
-1. 先校验 zip：`Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99.zip -Algorithm SHA256`，和 GitHub 发布页的 `SHA256SUMS.txt` 对比。
+1. 先校验 zip：`Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31.zip -Algorithm SHA256`，和 GitHub 发布页的 `SHA256SUMS.txt` 对比。
 2. 完整解压。在解压目录里可以运行 `.\verify_source.ps1` 校验包内文件。
 3. 以管理员运行 `40HXInstaller.exe`，选择 Compute EFI（升级时），勾选 **Experimental ReBAR relocation (8 GB BAR1)**；也可以之后以管理员运行 `40HXInstaller.exe -rebar`。
 4. 重启**之前**，在解压目录用管理员 PowerShell 运行：
@@ -106,7 +106,7 @@ Validated only on this motherboard with the BIOS settings above.
 
 ### How to install
 
-1. Verify the zip first: `Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99.zip -Algorithm SHA256`, and compare it with `SHA256SUMS.txt` on the GitHub release page.
+1. Verify the zip first: `Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31.zip -Algorithm SHA256`, and compare it with `SHA256SUMS.txt` on the GitHub release page.
 2. Extract the whole zip. In the extracted folder you can run `.\verify_source.ps1` to verify the package files.
 3. Run `40HXInstaller.exe` as Administrator, choose Compute EFI when upgrading, and select **Experimental ReBAR relocation (8 GB BAR1)**; alternatively run `40HXInstaller.exe -rebar` as Administrator later.
 4. **Before rebooting**, run in an Administrator PowerShell from the extracted folder:
