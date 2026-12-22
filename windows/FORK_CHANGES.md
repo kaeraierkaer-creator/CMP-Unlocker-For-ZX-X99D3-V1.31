@@ -1,5 +1,18 @@
 # Fork notes
 
+## ZX-X99 D3 V1.31 Windows ReBAR edition (this fork)
+
+This repository is an unofficial fork of `Cyridd/cmpunlocker` v3.1.0. Changes in this fork:
+
+- Raised the ReBAR placement anchor in `windows/efi-rust/core/src/rebar.rs` from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB) for the ZX-X99 D3 V1.31 MMIO high window (`MMIO High Base=1T`, `MMIO High Size=256G`).
+- Mirrored the same anchor in the C reference implementation `windows/tools/unlock40x/unlock40x_v70.c` so the Rust C-reference tests stay in sync.
+- Updated the pinned embedded-EFI hash in `windows/tools/inst40hx/efi_upgrade_test.go` and replaced `windows/tools/inst40hx/embed/40HXUNLK.EFI` with the 1 TiB patched EFI (`6159C509…E4662F`).
+- Added `windows/tools/fix-40hx-boot-entry.ps1`: deletes the installer's BCD-only `40HX Unlock` clone, creates a real UEFI `Boot####` entry pointing to `\EFI\40HX\40HXUNLK.EFI`, and places it first in `BootOrder`.
+- Replaced the root README and Windows release-package README with bilingual Chinese/English, Windows-only documentation. The fork does not provide Linux support; upstream Linux files are left unchanged.
+- Extended the Windows release packaging to include `fix-40hx-boot-entry.ps1` and `ZX-X99-D3-V1.31.md`.
+
+The sections below describe the upstream Windows/UEFI fork changes inherited by this repository.
+
 The Windows/UEFI tree in `windows/` originates from
 [`PZH1gdmu/CMP40HX-Unlock`](https://github.com/PZH1gdmu/CMP40HX-Unlock). It
 keeps the experimentally validated CMP 40HX EFI payload and adds small,
