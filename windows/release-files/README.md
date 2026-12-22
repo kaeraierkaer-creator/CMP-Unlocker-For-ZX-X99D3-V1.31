@@ -12,9 +12,9 @@
 
 ### 这个补丁修的是什么
 
-ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。上游 EFI 从 UEFI 内存映射顶端开始找 ReBAR 的位置，本机落在 72 GB 附近。BAR1 放到那里读回来全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，然后退回 64 MB。
+ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。原作者的解锁工具里，EFI 的寻址起点设得太低（4 GiB）；在这块板子上，它算出的 ReBAR 位置会是 72 GB 附近。这个位置不在主板的 MMIO 窗口里，显存读回全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，BAR1 退回 64 MB。
 
-本分支把搜索锚点从 `0x100000000`（4 GiB）改为 `0x10000000000`（1 TiB）。这与 CPU 型号无关；关键在于主板和 BIOS 设置的 MMIO 窗口。
+本分支把寻址起点（锚点）从 `0x100000000`（4 GiB）改为 `0x10000000000`（1 TiB），让 BAR1 选中 1 TB 窗口内的位置。其余解锁逻辑未改。这与 CPU 型号无关；取决于主板和 BIOS 的 MMIO 窗口设置。
 
 ### BIOS 里这样设
 
@@ -66,7 +66,7 @@ ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO Hig
 
 只适用于上述主板和 BIOS 设置，实验性改动，风险自负。不刷 VBIOS，解锁会随冷启动/断电消失。请保留一个可启动的 Windows 恢复介质。
 
-仓库沿用 MIT 许可证和上游的第三方声明，与 NVIDIA 及上游作者没有关系。
+仓库沿用 MIT 许可证和原项目的第三方声明，与 NVIDIA 及原作者无关。
 
 完整说明、源码和问题反馈：<https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-X99D3-V1.31>
 
@@ -76,9 +76,9 @@ ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO Hig
 
 ### What this patch fixes
 
-On the ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). Upstream's EFI starts looking for a ReBAR window at the top of the UEFI memory map, which lands around 72 GB on this system. A BAR1 placed there reads back as `FFFFFFFF`, so the EFI reports `ApertureRejected` and falls back to 64 MB.
+On the ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). The original author's unlock tool sets the EFI search start too low (4 GiB). On this board it picks a ReBAR position around 72 GB. That address is outside the board's MMIO window: VRAM reads back as `FFFFFFFF`, the EFI reports `ApertureRejected`, and BAR1 falls back to 64 MB.
 
-The search anchor is raised from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB). This is independent of the CPU model; it depends on the motherboard and the MMIO window configured by the BIOS.
+The search start (anchor) is raised from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB), so BAR1 lands inside the 1 TB window. Compute, Gen3 and RT logic are untouched. This is independent of the CPU model; it depends on the motherboard and the MMIO window configured by the BIOS.
 
 ### BIOS settings
 
@@ -130,6 +130,6 @@ Validated only on this motherboard with the BIOS settings above.
 
 Only for the board and BIOS settings above. Experimental, use at your own risk. No VBIOS flashing; the unlock disappears on a cold boot or power loss. Keep a bootable Windows recovery medium.
 
-The repository keeps the MIT licence and upstream third-party notices. It is not affiliated with NVIDIA or the upstream author.
+The repository keeps the MIT licence and third-party notices from the original project. It is not affiliated with NVIDIA or the original author.
 
 Source and issue tracker: <https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-X99D3-V1.31>

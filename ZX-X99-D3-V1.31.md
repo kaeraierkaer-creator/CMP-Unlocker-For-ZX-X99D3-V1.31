@@ -47,14 +47,14 @@
 
 5. 新增 `windows/tools/fix-40hx-boot-entry.ps1`：修复本主板上安装器注册的“无效 BCD 克隆项”，创建一个真正的 UEFI 固件启动项 `40HX Unlock`，并把它排到 `BootOrder` 第一位。
 
-改动之外，算力、Gen3、RT 等逻辑与上游 v3.1.0 相同。源码里只改了 1 TiB 锚点常量；本仓库嵌入的 EFI 由 GitHub Actions 用修改后的源码重建（`872D…4519`），不是手动改字节的试验版。
+改动之外，算力、Gen3、RT 等逻辑与原作者的 v3.1.0 相同。源码里只改了 1 TiB 锚点常量；本仓库嵌入的 EFI 由 GitHub Actions 用修改后的源码重建（`872D…4519`），不是手动改字节的试验版。
 
 - 原版 v3.1.0 EFI：`D38EFFEE0A36E674778C3251F19492B3DFCB5D08E06911FE421BB06A6620E8F0`（431104 字节）
 - 补丁版 EFI：`872D75A6F21BD3D02DE867318FFFD76EC8EB28C6386C496C5CCF7F758E134519`（431104 字节）
 
 ## 为什么原版不行
 
-原版 EFI 从“UEFI 内存映射顶端”开始，按 8 GiB 对齐寻找 8 GiB BAR1 + 32 MiB BAR3 的窗口；在本机它落在 72 GiB 一带（`0x1200000000`）。这块主板的 64 位 MMIO 高位窗口却在 1 TiB 起（`0x10000000000`，256 GiB 大小）。把 BAR1 放到 72 GiB 后，那段地址不在主板的 MMIO 窗口里，显存读回全是 `0xFFFFFFFF`，EFI 报 `ApertureRejected` 并自动回滚，BAR1 仍是 64 MiB。
+原作者的解锁工具里，EFI 从“UEFI 内存映射顶端”开始，按 8 GiB 对齐寻找 8 GiB BAR1 + 32 MiB BAR3 的窗口；在这块板子上，它算出的位置是 72 GiB 附近（`0x1200000000`）。这块主板的 64 位 MMIO 高位窗口却在 1 TiB 起（`0x10000000000`，256 GiB 大小）。把 BAR1 放到 72 GiB 后，那段地址不在主板的 MMIO 窗口里，显存读回全是 `0xFFFFFFFF`，EFI 报 `ApertureRejected` 并自动回滚，BAR1 仍是 64 MiB。
 
 最小锚点改为 1 TiB 后，EFI 可直接在这个高位窗口选址，日志为：
 
@@ -62,7 +62,7 @@
 CMPUNLOCKER-REBAR: RESULT Active BAR1=0000010000000000 BAR3=0000010200000000 LIMIT=0000010201ffffff attempt=0
 ```
 
-## 本机验证
+## 验证结果
 
 - Windows 的 64 位内存资源显示 BAR3 位于 `0x10200000000`（1 TiB + 8 GiB），说明 8 GiB 窗口已生效
 - GPU-Z：`Resizable BAR = Enabled`，`BAR1 = 8192 MB`
@@ -78,7 +78,7 @@ CMPUNLOCKER-REBAR: RESULT Active BAR1=0000010000000000 BAR3=0000010200000000 LIM
 
 ## 启动项修复：`windows/tools/fix-40hx-boot-entry.ps1`
 
-在这块板上，上游 v3.1.0 安装器用 `bcdedit` 注册的 `40HX Unlock` 只是一个“BCD 克隆项”，没有生成真正的 UEFI `Boot####` 变量，所以 BIOS 启动菜单里看不到它，冷启动也不会跑解锁。
+在这块板上，原作者的 v3.1.0 安装器用 `bcdedit` 注册的 `40HX Unlock` 只是一个“BCD 克隆项”，没有生成真正的 UEFI `Boot####` 变量，所以 BIOS 启动菜单里看不到它，冷启动也不会跑解锁。
 
 本分支附带一个脚本修这个问题。**装完工具后、重启前**，以管理员身份打开 PowerShell，在仓库根目录（下载的发布 zip 里就是解压目录根）运行：
 
@@ -100,4 +100,4 @@ powershell -ExecutionPolicy Bypass -File .\windows\tools\fix-40hx-boot-entry.ps1
 - 这是实验性的 PCIe 地址窗口改动；只在本主板 + 上述 BIOS 设置下验证。
 - 解锁是易失性的：每次冷启动/断电后都要由 `40HX Unlock` 重新执行。清 CMOS 后要重设上面的 BIOS 项。
 - 如果改错导致异常，请恢复 BIOS 默认值并从 Windows Boot Manager 启动；不要在其它主板上套用本补丁。
-- 本分支的修改按上游 MIT 许可证发布，风险自担。
+- 本分支的修改按原项目的 MIT 许可证发布，风险自担。

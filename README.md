@@ -10,9 +10,9 @@
 
 ### 背景：ReBAR 窗口选址
 
-这块主板的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。上游 EFI 找 ReBAR 位置时，从 UEFI 内存映射顶端开始往上找，本机落在 72 GB 附近。8 GB 的 BAR1 放到那里以后，那段地址不在主板的 MMIO 窗口里，显存读回来全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，BAR1 就退回 64 MB。
+这块主板的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。原作者的解锁工具里，EFI 的寻址起点设得太低（4 GiB）；在这块板子上，它算出的 ReBAR 位置会是 72 GB 附近。这个位置不在主板的 MMIO 窗口里，显存读回全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，BAR1 退回 64 MB。
 
-改动只有一处：将搜索锚点从 `0x100000000`（4 GiB）提高到 `0x10000000000`（1 TiB），使 BAR1 落在 1 TB 的窗口。其余解锁逻辑未改。
+改动只有一处：将寻址起点（锚点）从 `0x100000000`（4 GiB）提高到 `0x10000000000`（1 TiB），让 BAR1 选中 1 TB 窗口内的位置。其余解锁逻辑未改。
 
 与 CPU 型号无关；关键在于主板和 BIOS 的 MMIO 窗口设置。
 
@@ -75,21 +75,21 @@ Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99.zip -Algorithm SHA256
 
 ### 常见问题
 
-- **BIOS 启动菜单里看不到 40HX Unlock**：上游安装器写进去的是 BCD 克隆项，不是真正的 UEFI 启动项。运行上面的 `fix-40hx-boot-entry.ps1`。
+- **BIOS 启动菜单里看不到 40HX Unlock**：原作者的安装器写进去的是 BCD 克隆项，不是真正的 UEFI 启动项。运行上面的 `fix-40hx-boot-entry.ps1`。
 - **ReBAR 还是 64 MB**：检查 BIOS 这四项、`REBAR.CFG=1`、ESP 上是不是本分支的 EFI，并且确实是冷启动经过 `40HX Unlock`。
 - **脚本找不到 `S:\EFI\40HX\40HXUNLK.EFI`**：先装好本分支的解锁 EFI，或把 EFI 系统分区挂到 `S:` 再试；脚本需要管理员权限。
 - **每次冷启动后失效**：解锁是易失性的，每次冷启动或断电后都要由 `40HX Unlock` 重新执行。清 CMOS 后要重新设置 BIOS。
 
 ### 更多文档
 
-- [`windows/README.md`](windows/README.md)：上游 Windows 详细指南（Secure Boot、恢复、日志等）
+- [`windows/README.md`](windows/README.md)：原项目的 Windows 详细指南（Secure Boot、恢复、日志等）
 - [`ZX-X99-D3-V1.31.md`](ZX-X99-D3-V1.31.md)：这块主板的适配记录
 - [`windows/FORK_CHANGES.md`](windows/FORK_CHANGES.md)：具体改动记录
 - [`docs/licensing.md`](docs/licensing.md)：许可证和第三方声明
 
 ### 许可证与风险
 
-仓库沿用 MIT 许可证（[`LICENSE`](LICENSE)），也保留上游的第三方许可证和声明。本分支与 NVIDIA、上游作者都没有关系。
+仓库沿用 MIT 许可证（[`LICENSE`](LICENSE)），也保留原项目的第三方许可证和声明。本分支与 NVIDIA 及原作者无关。
 
 ReBAR 选址属于实验性改动，仅在本主板和上述 BIOS 设置下验证过。使用风险自负；不刷 VBIOS。
 
@@ -101,11 +101,11 @@ This is an unofficial fork of [Cyridd/cmpunlocker](https://github.com/Cyridd/cmp
 
 ### Background: ReBAR placement
 
-On the ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). Upstream's EFI searches for a ReBAR window starting at the top of the UEFI memory map, which lands around 72 GB on this system. An 8 GB BAR1 placed there is outside the board's MMIO window: VRAM reads come back as `FFFFFFFF`, the EFI reports `ApertureRejected`, and BAR1 falls back to 64 MB.
+On the ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). The original author's unlock tool sets the EFI search start too low (4 GiB). On this board it picks a ReBAR position around 72 GB. That address is outside the board's MMIO window: VRAM reads come back as `FFFFFFFF`, the EFI reports `ApertureRejected`, and BAR1 falls back to 64 MB.
 
-So the change is small: raise the search anchor from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB), so BAR1 falls inside the real 1 TB window. Compute, Gen3 and RT logic are untouched.
+The only change is raising the search start (anchor) from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB), so BAR1 lands inside the 1 TB window. Compute, Gen3 and RT logic are untouched.
 
-The CPU model is not part of this change; the relevant factor is the board and the MMIO window its BIOS exposes.
+This is independent of the CPU model; it depends on the board and the MMIO window exposed by its BIOS.
 
 ### What changed
 
@@ -166,20 +166,20 @@ Validated only on this motherboard with the BIOS settings above. Do not apply it
 
 ### Troubleshooting
 
-- **`40HX Unlock` is missing from the BIOS boot menu**: the upstream installer wrote a BCD clone, not a real UEFI entry. Run `fix-40hx-boot-entry.ps1` as above.
+- **`40HX Unlock` is missing from the BIOS boot menu**: the original installer wrote a BCD clone, not a real UEFI entry. Run `fix-40hx-boot-entry.ps1` as above.
 - **ReBAR is still 64 MB**: check the four BIOS options, `REBAR.CFG=1`, that the ESP has this fork's EFI, and that you cold-booted through `40HX Unlock`.
 - **Script cannot find `S:\EFI\40HX\40HXUNLK.EFI`**: install this fork's EFI first, or mount the EFI System Partition as `S:` and retry. The script needs Administrator privileges.
 - **It stops working after every cold boot**: the unlock is volatile and is reapplied by `40HX Unlock` on each cold boot/power cycle. Reset the BIOS options after a CMOS clear.
 
 ### More documentation
 
-- [`windows/README.md`](windows/README.md): upstream Windows guide (Secure Boot, recovery, logs, etc.)
+- [`windows/README.md`](windows/README.md): original project Windows guide (Secure Boot, recovery, logs, etc.)
 - [`ZX-X99-D3-V1.31.md`](ZX-X99-D3-V1.31.md): board-specific notes
 - [`windows/FORK_CHANGES.md`](windows/FORK_CHANGES.md): detailed change log
 - [`docs/licensing.md`](docs/licensing.md): licences and third-party notices
 
 ### Licence and risk
 
-The repository uses the MIT licence ([`LICENSE`](LICENSE)) and keeps upstream third-party licences and notices. This fork is not affiliated with NVIDIA or the upstream author.
+The repository uses the MIT licence ([`LICENSE`](LICENSE)) and keeps third-party licences and notices from the original project. This fork is not affiliated with NVIDIA or the original author.
 
 The ReBAR placement change is experimental and was only validated on this board with the BIOS settings above. Use at your own risk; no VBIOS flashing is involved.
