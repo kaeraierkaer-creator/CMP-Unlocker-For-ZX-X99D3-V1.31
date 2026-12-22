@@ -245,7 +245,9 @@ pub fn choose_window(
         return None;
     }
     io.apertures(bridge.root);
-    let anchor = io.memory_top().max(0x100000000);
+    // ZX-X99 D3 V1.31: the 64-bit MMIO high window starts at 1 TiB
+    // (BIOS: MMIO High Base=1T, MMIO High Size=256G). Anchor the BAR1 search there.
+    let anchor = io.memory_top().max(0x10000000000);
     let step = align_up(required, alignment).unwrap_or(alignment);
     let first = align_up(anchor, alignment)?;
     for attempt in 0..12 {
