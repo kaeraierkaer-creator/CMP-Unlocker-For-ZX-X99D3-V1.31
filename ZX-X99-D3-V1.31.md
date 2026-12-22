@@ -2,16 +2,15 @@
 
 本分支基于 [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0，只为 **ZX-X99 D3 V1.31** 主板上的 CMP 40HX 增加 8 GB ReBAR 的选址适配。沿用原仓库的 MIT 许可证；原作者与本分支作者均与 NVIDIA 无隶属关系。
 
-## 适用环境（仅在此环境验证）
+## 这块板子的情况
 
 | 项目 | 值 |
 |---|---|
 | 主板 | ZX-X99 D3 V1.31 |
-| CPU | Intel Xeon E5 v3 |
 | 显卡 | NVIDIA CMP 40HX 8 GB（`10de:1f0b`） |
-| 工具 | CMP40HX-Windows-v3.1.0 |
+| 工具 | CMP40HX-Windows v3.1.0 |
 
-BIOS 必须设置：
+这不是 CPU 的问题，CPU 型号不是条件；关键是主板的 MMIO 窗口。我这块板子的 BIOS 这样设：
 
 | BIOS 项 | 值 |
 |---|---|
@@ -22,7 +21,7 @@ BIOS 必须设置：
 | MMIO High Base | **1T** |
 | MMIO High Size | **256G** |
 
-其他主板或 BIOS 版本不保证可用。
+别的板子、或者 MMIO 窗口不一样的设置，不保证能用。
 
 ## 改了哪里
 
@@ -55,7 +54,7 @@ BIOS 必须设置：
 
 ## 为什么原版不行
 
-原版 EFI 从“UEFI 内存映射顶端”开始，按 8 GiB 对齐寻找 8 GiB BAR1 + 32 MiB BAR3 的窗口；在本机它落在 72 GiB 一带（`0x1200000000`）。这块主板的 64 位 MMIO 高位窗口却在 1 TiB 起（`0x10000000000`，256 GiB 大小）。把 BAR1 放到 72 GiB 后，CPU 不路由该地址，显存测试读回全是 `0xFFFFFFFF`，EFI 报 `ApertureRejected` 并自动回滚，BAR1 仍是 64 MiB。
+原版 EFI 从“UEFI 内存映射顶端”开始，按 8 GiB 对齐寻找 8 GiB BAR1 + 32 MiB BAR3 的窗口；在本机它落在 72 GiB 一带（`0x1200000000`）。这块主板的 64 位 MMIO 高位窗口却在 1 TiB 起（`0x10000000000`，256 GiB 大小）。把 BAR1 放到 72 GiB 后，那段地址不在主板的 MMIO 窗口里，显存读回全是 `0xFFFFFFFF`，EFI 报 `ApertureRejected` 并自动回滚，BAR1 仍是 64 MiB。
 
 把最小锚点改成 1 TiB 后，EFI 直接在这个高位窗口里选址，日志变成：
 
@@ -81,7 +80,7 @@ CMPUNLOCKER-REBAR: RESULT Active BAR1=0000010000000000 BAR3=0000010200000000 LIM
 
 在这块板上，上游 v3.1.0 安装器用 `bcdedit` 注册的 `40HX Unlock` 只是一个“BCD 克隆项”，没有生成真正的 UEFI `Boot####` 变量，所以 BIOS 启动菜单里看不到它，冷启动也不会跑解锁。
 
-本分支附带一个脚本修这个问题。**装完工具后、重启前**，以管理员身份打开 PowerShell，在仓库根目录运行：
+本分支附带一个脚本修这个问题。**装完工具后、重启前**，以管理员身份打开 PowerShell，在仓库根目录（下载的发布 zip 里就是解压目录根）运行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\windows\tools\fix-40hx-boot-entry.ps1
