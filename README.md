@@ -2,19 +2,19 @@
 
 [简体中文](#简体中文) | [English](#english)
 
-这是 [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 的一个非官方分支。我没有改别的功能，只处理一件事：让 **ZX-X99 D3 V1.31** 这块主板在 Windows 下把 CMP 40HX 的 8 GB ReBAR 正常开起来。
+基于 [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 的非官方分支，只改 ReBAR 窗口选址，用于 **ZX-X99 D3 V1.31** + CMP 40HX 8 GB 在 Windows 下的 ReBAR。
 
 ---
 
 ## 简体中文
 
-### 其实是寻址位置的问题
+### 背景：ReBAR 窗口选址
 
-这块主板的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。上游 EFI 找 ReBAR 位置时，从 UEFI 内存映射顶部开始往上找——在我的机器上，它会落在 72 GB 一带。8 GB 的 BAR1 放到那里以后，那段地址不在主板的 MMIO 窗口里，显存读回来全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，BAR1 就退回 64 MB。
+这块主板的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。上游 EFI 找 ReBAR 位置时，从 UEFI 内存映射顶端开始往上找，本机落在 72 GB 附近。8 GB 的 BAR1 放到那里以后，那段地址不在主板的 MMIO 窗口里，显存读回来全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，BAR1 就退回 64 MB。
 
-所以改动很小：把搜索起点（锚点）从 `0x100000000`（4 GiB）提高到 `0x10000000000`（1 TiB），让 BAR1 落在 1 TB 的窗口里。算力、Gen3、RT 那些逻辑都没动。
+改动只有一处：将搜索锚点从 `0x100000000`（4 GiB）提高到 `0x10000000000`（1 TiB），使 BAR1 落在 1 TB 的窗口。其余解锁逻辑未改。
 
-不用管 CPU 型号——这跟 CPU 没关系，关键是主板和 BIOS 给 MMIO 留的窗口。
+与 CPU 型号无关；关键在于主板和 BIOS 的 MMIO 窗口设置。
 
 ### 改了哪里
 
@@ -50,7 +50,7 @@ Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99.zip -Algorithm SHA256
   - CSM = Disabled；Secure Boot = Disabled（EFI 未签名）；测试时最好也关掉 Fast Boot
 - Windows 10/11 x64，UEFI/GPT；另外还需要一张显示卡，因为 CMP 40HX 没有显示输出。
 
-只在我这块主板和我这套 BIOS 设置上验证过，别的板子不要直接套。
+仅在本主板和上述 BIOS 设置下验证过，其他主板不保证可用。
 
 ### 安装步骤
 
@@ -91,7 +91,7 @@ Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99.zip -Algorithm SHA256
 
 仓库沿用 MIT 许可证（[`LICENSE`](LICENSE)），也保留上游的第三方许可证和声明。本分支与 NVIDIA、上游作者都没有关系。
 
-改 ReBAR 选址是实验性改动，只在这块主板和我这套 BIOS 设置上验证过，使用风险自负；不刷 VBIOS。
+ReBAR 选址属于实验性改动，仅在本主板和上述 BIOS 设置下验证过。使用风险自负；不刷 VBIOS。
 
 ---
 
@@ -99,13 +99,13 @@ Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99.zip -Algorithm SHA256
 
 This is an unofficial fork of [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0. The only goal is to make 8 GB ReBAR work on Windows with the **ZX-X99 D3 V1.31** motherboard and a CMP 40HX.
 
-### It is really a placement problem
+### Background: ReBAR placement
 
-On this board the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). Upstream's EFI searches for a ReBAR window starting at the top of the UEFI memory map, which lands around 72 GB on my machine. An 8 GB BAR1 placed there is outside the board's MMIO window: VRAM reads come back as `FFFFFFFF`, the EFI reports `ApertureRejected`, and BAR1 falls back to 64 MB.
+On the ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). Upstream's EFI searches for a ReBAR window starting at the top of the UEFI memory map, which lands around 72 GB on this system. An 8 GB BAR1 placed there is outside the board's MMIO window: VRAM reads come back as `FFFFFFFF`, the EFI reports `ApertureRejected`, and BAR1 falls back to 64 MB.
 
 So the change is small: raise the search anchor from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB), so BAR1 falls inside the real 1 TB window. Compute, Gen3 and RT logic are untouched.
 
-The CPU model is not relevant here. This is about the motherboard and the MMIO window its BIOS exposes.
+The CPU model is not part of this change; the relevant factor is the board and the MMIO window its BIOS exposes.
 
 ### What changed
 
@@ -141,7 +141,7 @@ After extracting, run `.\verify_source.ps1` to check the files inside the packag
   - CSM = Disabled; Secure Boot = Disabled (the EFI is unsigned); Fast Boot should be off while testing
 - Windows 10/11 x64, UEFI/GPT, plus another display adapter — the CMP 40HX has no display outputs.
 
-Tested only on my board with the BIOS settings above. Do not apply it to other boards.
+Validated only on this motherboard with the BIOS settings above. Do not apply it to other boards.
 
 ### Installation
 

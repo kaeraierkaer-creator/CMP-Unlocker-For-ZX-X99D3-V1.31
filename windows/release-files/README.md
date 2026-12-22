@@ -12,9 +12,9 @@
 
 ### 这个补丁修的是什么
 
-我的 ZX-X99 D3 V1.31 主板，BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。上游 EFI 从 UEFI 内存映射顶端开始找 ReBAR 的位置，在我这机器上落在 72 GB 一带。BAR1 放到那里读回来全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，然后退回 64 MB。
+ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 高位窗口放在 **1 TB**（`MMIO High Base = 1T`，`MMIO High Size = 256G`）。上游 EFI 从 UEFI 内存映射顶端开始找 ReBAR 的位置，本机落在 72 GB 附近。BAR1 放到那里读回来全是 `FFFFFFFF`，EFI 报 `ApertureRejected`，然后退回 64 MB。
 
-所以我把搜索起点从 `0x100000000`（4 GiB）改成了 `0x10000000000`（1 TiB）。就是一个寻址位置的事，跟 CPU 型号没关系；关键是主板和 BIOS 设出来的 MMIO 窗口。
+本分支把搜索锚点从 `0x100000000`（4 GiB）改为 `0x10000000000`（1 TiB）。这与 CPU 型号无关；关键在于主板和 BIOS 设置的 MMIO 窗口。
 
 ### BIOS 里这样设
 
@@ -26,19 +26,19 @@
 
 系统用 Windows 10/11 x64、UEFI/GPT。CMP 40HX 没有显示输出，还需要另一张显示卡。
 
-只在我这块主板和我这套 BIOS 设置上验证过。
+仅在本主板和上述 BIOS 设置下验证过。
 
 ### 包里有什么
 
-- `40HXInstaller.exe` —— 安装组件、EFI 和 ReBAR/Gen3 策略
-- `40HXUninstaller.exe` —— 卸载组件并还原启动项
-- `40HXCheck.exe` —— 查看算力、PCIe 和 ReBAR 状态
-- `files/40HXUNLK.EFI` —— 1T 锚点的补丁版 EFI（SHA-256 `872D75A6…134519`）
-- `fix-40hx-boot-entry.ps1` —— 修复安装器留下的无效启动项
-- `ZX-X99-D3-V1.31.md` —— 这块主板的适配记录
-- `verify_source.ps1`、`SHA256SUMS.txt` —— 校验包内文件
-- `EFI应急修复指南.md`、`make_usb_efi.bat`、`copy_efi_verified.ps1` —— EFI 应急/USB 工具
-- `FORK_CHANGES.md` —— 改动记录
+- `40HXInstaller.exe` ， 安装组件、EFI 和 ReBAR/Gen3 策略
+- `40HXUninstaller.exe` ， 卸载组件并还原启动项
+- `40HXCheck.exe` ， 查看算力、PCIe 和 ReBAR 状态
+- `files/40HXUNLK.EFI` ， 1T 锚点的补丁版 EFI（SHA-256 `872D75A6…134519`）
+- `fix-40hx-boot-entry.ps1` ， 修复安装器留下的无效启动项
+- `ZX-X99-D3-V1.31.md` ， 这块主板的适配记录
+- `verify_source.ps1`、`SHA256SUMS.txt` ， 校验包内文件
+- `EFI应急修复指南.md`、`make_usb_efi.bat`、`copy_efi_verified.ps1` ， EFI 应急/USB 工具
+- `FORK_CHANGES.md` ， 改动记录
 
 ### 怎么装
 
@@ -76,9 +76,9 @@
 
 ### What this patch fixes
 
-On my ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). Upstream's EFI starts looking for a ReBAR window at the top of the UEFI memory map, which lands around 72 GB on my machine. A BAR1 placed there reads back as `FFFFFFFF`, so the EFI reports `ApertureRejected` and falls back to 64 MB.
+On the ZX-X99 D3 V1.31 the BIOS puts the 64-bit MMIO high window at **1 TB** (`MMIO High Base = 1T`, `MMIO High Size = 256G`). Upstream's EFI starts looking for a ReBAR window at the top of the UEFI memory map, which lands around 72 GB on this system. A BAR1 placed there reads back as `FFFFFFFF`, so the EFI reports `ApertureRejected` and falls back to 64 MB.
 
-I raised the search anchor from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB). That is all it is: a different starting address. It is not about the CPU model; it is about the motherboard and the MMIO window its BIOS exposes.
+The search anchor is raised from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB). This is independent of the CPU model; it depends on the motherboard and the MMIO window configured by the BIOS.
 
 ### BIOS settings
 
@@ -90,7 +90,7 @@ I raised the search anchor from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB)
 
 Windows 10/11 x64 on UEFI/GPT. The CMP 40HX has no display outputs, so another display adapter is needed.
 
-Tested only on my board with these BIOS settings.
+Validated only on this motherboard with the BIOS settings above.
 
 ### What is in the package
 

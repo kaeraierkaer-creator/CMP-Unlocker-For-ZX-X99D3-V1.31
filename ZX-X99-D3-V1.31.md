@@ -10,7 +10,7 @@
 | 显卡 | NVIDIA CMP 40HX 8 GB（`10de:1f0b`） |
 | 工具 | CMP40HX-Windows v3.1.0 |
 
-这不是 CPU 的问题，CPU 型号不是条件；关键是主板的 MMIO 窗口。我这块板子的 BIOS 这样设：
+这与 CPU 型号无关；关键是主板的 MMIO 窗口。BIOS 设置如下：
 
 | BIOS 项 | 值 |
 |---|---|
@@ -56,7 +56,7 @@
 
 原版 EFI 从“UEFI 内存映射顶端”开始，按 8 GiB 对齐寻找 8 GiB BAR1 + 32 MiB BAR3 的窗口；在本机它落在 72 GiB 一带（`0x1200000000`）。这块主板的 64 位 MMIO 高位窗口却在 1 TiB 起（`0x10000000000`，256 GiB 大小）。把 BAR1 放到 72 GiB 后，那段地址不在主板的 MMIO 窗口里，显存读回全是 `0xFFFFFFFF`，EFI 报 `ApertureRejected` 并自动回滚，BAR1 仍是 64 MiB。
 
-把最小锚点改成 1 TiB 后，EFI 直接在这个高位窗口里选址，日志变成：
+最小锚点改为 1 TiB 后，EFI 可直接在这个高位窗口选址，日志为：
 
 ```
 CMPUNLOCKER-REBAR: RESULT Active BAR1=0000010000000000 BAR3=0000010200000000 LIMIT=0000010201ffffff attempt=0
