@@ -14,6 +14,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - 'v*'
@@ -74,6 +75,8 @@ jobs:
           cp windows/release-files/make_usb_efi.bat "$OUT/"
           cp windows/release-files/copy_efi_verified.ps1 "$OUT/"
           cp windows/tools/verify_source.ps1 "$OUT/"
+          cp windows/tools/fix-40hx-boot-entry.ps1 "$OUT/"
+          cp ZX-X99-D3-V1.31.md "$OUT/"
 
       - name: Write SHA256SUMS.txt
         shell: powershell
@@ -117,6 +120,8 @@ jobs:
           set -euo pipefail
           cat > "$RUNNER_TEMP/release-notes.md" <<EOF
           Windows build of ${GITHUB_REF_NAME}.
+
+          ZX-X99 D3 V1.31 Windows ReBAR edition: see ZX-X99-D3-V1.31.md and FORK_CHANGES.md inside the ZIP.
 
           Download CMP40HX-Windows-${GITHUB_REF_NAME}.zip and verify it against the attached SHA256SUMS.txt. Extract the entire ZIP before running the installer; its SHA256SUMS.txt verifies the individual package files. See FORK_CHANGES.md inside the ZIP for the changes in this fork.
           EOF
