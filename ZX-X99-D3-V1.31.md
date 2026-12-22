@@ -42,16 +42,16 @@ BIOS 必须设置：
        anchor = 0x10000000000ULL;
    ```
 
-3. `windows/tools/inst40hx/efi_upgrade_test.go` 把嵌入 EFI 的固定哈希从原版 `d38e…e8f0` 改成补丁版 `6159…662f`（否则单元测试会认为嵌入的 EFI 不是预期的）。
+3. `windows/tools/inst40hx/efi_upgrade_test.go` 把嵌入 EFI 的固定哈希从原版 `d38e…e8f0` 改成补丁版 `872d…4519`（否则单元测试会认为嵌入的 EFI 不是预期的）。
 
 4. `windows/tools/inst40hx/embed/40HXUNLK.EFI` 换成补丁版 EFI（安装器实际嵌入的就是这个文件）。
 
 5. 新增 `windows/tools/fix-40hx-boot-entry.ps1`：修复本主板上安装器注册的“无效 BCD 克隆项”，创建一个真正的 UEFI 固件启动项 `40HX Unlock`，并把它排到 `BootOrder` 第一位。
 
-改动之外，算力、Gen3、RT 等逻辑与上游 v3.1.0 相同。补丁版 EFI 与原版只差一个 8 字节立即数（原版 `0x100000000` → 补丁版 `0x10000000000`，实际变化 2 个字节）。
+改动之外，算力、Gen3、RT 等逻辑与上游 v3.1.0 相同。源码里只改了 1 TiB 锚点常量；本仓库嵌入的 EFI 由 GitHub Actions 用修改后的源码重建（`872D…4519`），不是手动改字节的试验版。
 
 - 原版 v3.1.0 EFI：`D38EFFEE0A36E674778C3251F19492B3DFCB5D08E06911FE421BB06A6620E8F0`（431104 字节）
-- 补丁版 EFI：`6159C50970C462EAF01F267890593684BFB7101D771EE890CBB5FA7343E4662F`（431104 字节）
+- 补丁版 EFI：`872D75A6F21BD3D02DE867318FFFD76EC8EB28C6386C496C5CCF7F758E134519`（431104 字节）
 
 ## 为什么原版不行
 
@@ -89,7 +89,7 @@ powershell -ExecutionPolicy Bypass -File .\windows\tools\fix-40hx-boot-entry.ps1
 
 脚本会：
 
-- 检查 ESP 上的 `\EFI\40HX\40HXUNLK.EFI`（并提示是否为 1T 补丁版，哈希 `6159…662F`）；
+- 检查 ESP 上的 `\EFI\40HX\40HXUNLK.EFI`（并提示是否为 1T 补丁版，哈希 `872D…4519`）；
 - 删除安装器留下的“Windows Boot Manager”类型的无效 `40HX Unlock` 克隆项；
 - 直接写入一个真正的 UEFI `Boot####` 固件启动项：描述 `40HX Unlock`，设备为 EFI 系统分区，路径 `\EFI\40HX\40HXUNLK.EFI`；
 - 把它放到 `BootOrder` 第一位，并打印最终结果。

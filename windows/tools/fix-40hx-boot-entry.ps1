@@ -17,10 +17,10 @@ if(-not (Test-Path 'S:\EFI\40HX\40HXUNLK.EFI')){
 }
 $hf=(Get-FileHash 'S:\EFI\40HX\40HXUNLK.EFI' -Algorithm SHA256).Hash
 Write-Host ("解锁 EFI: sha256=" + $hf)
-if($hf -eq '6159C50970C462EAF01F267890593684BFB7101D771EE890CBB5FA7343E4662F'){
+if($hf -eq '872D75A6F21BD3D02DE867318FFFD76EC8EB28C6386C496C5CCF7F758E134519'){
   Write-Host '检测到 ZX-X99 1T ReBAR 补丁版 EFI。'
 } else {
-  Write-Warning '这不是本分支的 1T 补丁版 EFI（应为 6159…662F）。可以继续修启动项，但 ReBAR 可能仍会回退到 64 MB。'
+  Write-Warning '这不是本分支的 1T 补丁版 EFI（应为 872D…4519）。可以继续修启动项，但 ReBAR 可能仍会回退到 64 MB。'
 }
 
 Add-Type -TypeDefinition @"

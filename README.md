@@ -21,7 +21,7 @@
 - `windows/efi-rust/core/src/rebar.rs`：ReBAR 选址最小锚点 4 GiB → 1 TiB
 - `windows/tools/unlock40x/unlock40x_v70.c`：同步 C 参考实现的锚点
 - `windows/tools/inst40hx/efi_upgrade_test.go`：同步嵌入 EFI 的固定校验哈希
-- `windows/tools/inst40hx/embed/40HXUNLK.EFI`：补丁版 EFI（`6159…662F`）
+- `windows/tools/inst40hx/embed/40HXUNLK.EFI`：补丁版 EFI（`872D…4519`）
 - `windows/tools/fix-40hx-boot-entry.ps1`：修复本主板安装器生成的无效启动项
 - 根 README 与发布包说明改为中英双语、Windows 专用
 
@@ -78,7 +78,7 @@ Get-FileHash .\CMP40HX-Windows-v3.1.0-zx-x99.zip -Algorithm SHA256
 ### 常见问题
 
 - **BIOS 启动菜单里看不到 40HX Unlock**：上游安装器写入的是 BCD 克隆项，不是真正的 UEFI 启动项。运行上面的 `fix-40hx-boot-entry.ps1`。
-- **ReBAR 仍是 64 MB**：确认 BIOS 的四项设置、`REBAR.CFG=1`、ESP 上用的是补丁版 EFI（`6159…662F`），并且是冷启动经 `40HX Unlock` 启动。
+- **ReBAR 仍是 64 MB**：确认 BIOS 的四项设置、`REBAR.CFG=1`、ESP 上用的是补丁版 EFI（`872D…4519`），并且是冷启动经 `40HX Unlock` 启动。
 - **脚本找不到 `S:\EFI\40HX\40HXUNLK.EFI`**：先安装本分支的解锁 EFI，或把 EFI 系统分区挂到 `S:` 后重试；脚本需要管理员权限。
 - **每次冷启动后失效**：解锁是易失性的，每次冷启动或断电后都要由 `40HX Unlock` 重新执行。清 CMOS 后要重新设置 BIOS。
 
@@ -110,7 +110,7 @@ This fork raises the minimum anchor from `0x100000000` (4 GiB) to `0x10000000000
 - `windows/efi-rust/core/src/rebar.rs`: ReBAR placement anchor 4 GiB → 1 TiB
 - `windows/tools/unlock40x/unlock40x_v70.c`: same anchor in the C reference implementation
 - `windows/tools/inst40hx/efi_upgrade_test.go`: updated pinned hash of the embedded EFI
-- `windows/tools/inst40hx/embed/40HXUNLK.EFI`: patched EFI (`6159…662F`)
+- `windows/tools/inst40hx/embed/40HXUNLK.EFI`: patched EFI (`872D…4519`)
 - `windows/tools/fix-40hx-boot-entry.ps1`: repairs the invalid boot entry written by the installer on this board
 - Root README and release-package README rewritten as bilingual, Windows-only documentation
 
@@ -167,7 +167,7 @@ Tested only on this motherboard with the BIOS settings above.
 ### Troubleshooting
 
 - **`40HX Unlock` is missing from the BIOS boot menu**: the upstream installer wrote a BCD clone, not a real UEFI entry. Run `fix-40hx-boot-entry.ps1` as above.
-- **ReBAR is still 64 MB**: check the four BIOS settings, `REBAR.CFG=1`, that the ESP has the patched EFI (`6159…662F`), and that you cold-booted through `40HX Unlock`.
+- **ReBAR is still 64 MB**: check the four BIOS settings, `REBAR.CFG=1`, that the ESP has the patched EFI (`872D…4519`), and that you cold-booted through `40HX Unlock`.
 - **Script cannot find `S:\EFI\40HX\40HXUNLK.EFI`**: install this fork's EFI first, or mount the EFI System Partition as `S:` and retry. The script needs Administrator privileges.
 - **It stops working after every cold boot**: the unlock is volatile and is reapplied by `40HX Unlock` on each cold boot/power cycle. Reset the BIOS options after a CMOS clear.
 
