@@ -87,6 +87,13 @@ jobs:
           set -euo pipefail
           bash build_installer_efi.sh
           python3 tests/compare_installer_efi.py target/x86_64-unknown-uefi/release/cmp40-unlock-full.efi ../tools/inst40hx/embed/40HXUNLK.EFI
+      - name: Upload fresh FULL EFI for build comparison diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-efi-full-build-diagnostic
+          path: windows/efi-rust/target/x86_64-unknown-uefi/release/cmp40-unlock-full.efi
+          if-no-files-found: ignore
       - name: Boot the installer EFI and verify persisted logs and parked failure in QEMU
         run: python3 tests/qemu_smoke.py --unlock --adapters --raw --rebar --gen3
       - name: Check early logs and unstarted candidate images
