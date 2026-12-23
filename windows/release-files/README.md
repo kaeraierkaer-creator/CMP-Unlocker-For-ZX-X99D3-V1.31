@@ -2,9 +2,8 @@
 
 [简体中文](#简体中文) | [English](#english)
 
-> 这是 [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 的非官方 Windows 分支，改了两处：ReBAR 地址搜索从 4 GiB 改到 1 TiB，另加一个重建 UEFI 启动项的脚本。面向 ZX-X99 D3 V1.31 主板上的 CMP 40HX 8 GB。
-> Unofficial Windows fork of [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 for the CMP 40HX 8 GB on a ZX-X99 D3 V1.31 board: ReBAR search now starts at 1 TiB instead of 4 GiB, plus a boot-entry repair script.
-> 源仓库 / Source: <https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-X99D3-V1.31>
+> ZX-X99 D3 V1.31 的 BIOS 把 64 位 MMIO 窗口放在 1 TB。原版 EFI 在这块板上会把 ReBAR 地址选到 72 GB 附近，进不到这个窗口里，BAR1 只能退回 64 MB。这个分支把 ReBAR 的搜索起点从 4 GiB 改到 1 TiB，并补了重建 UEFI 启动项的脚本。基于 [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0。
+> The BIOS of this ZX-X99 D3 V1.31 board puts its 64-bit MMIO window at 1 TB. Stock EFI picks a ReBAR address near 72 GB, outside that window, so BAR1 falls back to 64 MB. This fork starts the search at 1 TiB and adds a script that rebuilds the UEFI boot entry. Based on [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0.
 
 ---
 
