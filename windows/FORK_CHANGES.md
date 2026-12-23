@@ -2,6 +2,10 @@
 
 ## ZX-X99 D3 V1.31 Windows ReBAR edition (this fork)
 
+### FIX-1
+
+- Hardened windows/tools/fix-40hx-boot-entry.ps1: automatic UAC elevation, transcript log, error/success pause, and a warning when REBAR.CFG is not CMP40HX_REBAR_V1=1.
+
 This repository is an unofficial fork of `Cyridd/cmpunlocker` v3.1.0. Changes in this fork:
 
 - Raised the ReBAR placement anchor in `windows/efi-rust/core/src/rebar.rs` from `0x100000000` (4 GiB) to `0x10000000000` (1 TiB) for the ZX-X99 D3 V1.31 MMIO high window (`MMIO High Base=1T`, `MMIO High Size=256G`).

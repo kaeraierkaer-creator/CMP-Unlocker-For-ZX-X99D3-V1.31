@@ -1,10 +1,34 @@
 ﻿# SPDX-License-Identifier: MIT
 # ZX-X99 D3 V1.31: rebuild a real UEFI "40HX Unlock" boot entry.
 # Run as Administrator. This script does not reboot.
+# Optional: -NoPause for unattended runs.
+param([switch]$NoPause)
 $ErrorActionPreference='Stop'
 [Console]::OutputEncoding=[Text.Encoding]::UTF8
 $isAdmin=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if(-not $isAdmin){ Write-Host '请用管理员身份运行 PowerShell，再运行本脚本。'; exit 1 }
+if(-not $isAdmin){
+  Write-Host '需要管理员权限，正在请求提升...'
+  try {
+    $argline='-NoProfile -ExecutionPolicy Bypass -File "' + $PSCommandPath + '"'
+    if($NoPause){ $argline += ' -NoPause' }
+    $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $argline -PassThru -Wait
+    exit $p.ExitCode
+  } catch {
+    Write-Host '没有拿到管理员权限，脚本退出。' -ForegroundColor Red
+    if(-not $NoPause){ Read-Host '按回车退出' }
+    exit 1
+  }
+}
+$logDir=Join-Path $env:LOCALAPPDATA '40HXUnlock\logs'
+try { New-Item -ItemType Directory -Force $logDir | Out-Null } catch {}
+$logPath=Join-Path $logDir 'fix-boot-entry.log'
+try { Start-Transcript -Path $logPath -Force | Out-Null } catch {}
+trap {
+  Write-Host ('出错: ' + $_.Exception.Message) -ForegroundColor Red
+  try { Stop-Transcript | Out-Null } catch {}
+  if(-not $NoPause){ Read-Host '按回车退出' }
+  exit 1
+}
 
 # Locate the ESP and check that the unlock EFI exists.
 if(-not (Test-Path 'S:\EFI\40HX\40HXUNLK.EFI')){
@@ -12,8 +36,7 @@ if(-not (Test-Path 'S:\EFI\40HX\40HXUNLK.EFI')){
   Start-Sleep -Milliseconds 500
 }
 if(-not (Test-Path 'S:\EFI\40HX\40HXUNLK.EFI')){
-  Write-Host '找不到 S:\EFI\40HX\40HXUNLK.EFI。请先安装解锁 EFI；如果 ESP 没有挂到 S:，请先挂载再重试。' -ForegroundColor Red
-  exit 2
+  throw '找不到 S:\EFI\40HX\40HXUNLK.EFI。请先安装解锁 EFI；如果 ESP 没有挂到 S:，请先挂载再重试。'
 }
 $hf=(Get-FileHash 'S:\EFI\40HX\40HXUNLK.EFI' -Algorithm SHA256).Hash
 Write-Host ("解锁 EFI: sha256=" + $hf)
@@ -21,6 +44,17 @@ if($hf -eq '872D75A6F21BD3D02DE867318FFFD76EC8EB28C6386C496C5CCF7F758E134519'){
   Write-Host '检测到 ZX-X99 1T ReBAR 补丁版 EFI。'
 } else {
   Write-Warning '这不是本分支的 1T 补丁版 EFI（应为 872D…4519）。可以继续修启动项，但 ReBAR 可能仍会回退到 64 MB。'
+}
+
+$rebarCfg='S:\EFI\40HX\REBAR.CFG'
+if(Test-Path $rebarCfg){
+  $rebarValue=(Get-Content $rebarCfg -Raw -ErrorAction SilentlyContinue)
+  if($null -ne $rebarValue -and $rebarValue.Trim() -ne 'CMP40HX_REBAR_V1=1'){
+    Write-Warning ('REBAR.CFG 当前是 ' + $rebarValue.Trim() + '，不是 CMP40HX_REBAR_V1=1。')
+    Write-Host '启动项修好后 ReBAR 仍然不会开。请用管理员运行 40HXInstaller.exe -rebar，或把 REBAR.CFG 的内容改成 CMP40HX_REBAR_V1=1。' -ForegroundColor Yellow
+  }
+} else {
+  Write-Warning 'ESP 上没有 REBAR.CFG，ReBAR 策略未开启；请先用管理员运行 40HXInstaller.exe -rebar。'
 }
 
 Add-Type -TypeDefinition @"
@@ -146,3 +180,5 @@ foreach($num in $o2){
   if($e){ Write-Host ("Boot{0:X4}: {1}" -f $num,$e.Desc) } else { Write-Host ("Boot{0:X4}: 缺失?" -f $num) -ForegroundColor Red }
 }
 Write-Host '完成。请冷重启，并在开机时确认执行 40HX Unlock。'
+try { Stop-Transcript | Out-Null } catch {}
+if(-not $NoPause){ Read-Host '按回车退出' }

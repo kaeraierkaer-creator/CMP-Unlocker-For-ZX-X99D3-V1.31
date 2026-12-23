@@ -30,7 +30,7 @@
 
 在 [Releases](https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-X99D3-V1.31/releases) 页面下载：
 
-- `CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31.zip`
+- `CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31-FIX-1.zip`
 - `SHA256SUMS.txt`
 
 （GitHub 标签不能包含空格，所以文件名中的主板名写成 `ZX-X99-D3-V1.31`。）
@@ -38,7 +38,7 @@
 在 PowerShell 里校验（对照 `SHA256SUMS.txt` 里那一行）：
 
 ```powershell
-Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31.zip -Algorithm SHA256
+Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31-FIX-1.zip -Algorithm SHA256
 ```
 
 解压后，在解压目录运行 `.\verify_source.ps1` 可以校验包内文件。
@@ -123,7 +123,7 @@ This is independent of the CPU model; it depends on the board and the MMIO windo
 
 From the [Releases](https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-X99D3-V1.31/releases) page:
 
-- `CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31.zip`
+- `CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31-FIX-1.zip`
 - `SHA256SUMS.txt`
 
 (Git tags cannot contain spaces, so the board name appears as `ZX-X99-D3-V1.31` in the file name.)
@@ -131,7 +131,7 @@ From the [Releases](https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-
 Verify the archive against the value in `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31.zip -Algorithm SHA256
+Get-FileHash .\CMP40HX-Windows-v3.1.0-ZX-X99-D3-V1.31-FIX-1.zip -Algorithm SHA256
 ```
 
 After extracting, run `.\verify_source.ps1` to check the files inside the package.
