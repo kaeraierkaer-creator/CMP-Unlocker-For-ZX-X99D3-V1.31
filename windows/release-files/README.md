@@ -1,9 +1,10 @@
-# CMP 40HX Windows ReBAR — ZX-X99 D3 V1.31
+# ZX-X99 D3 V1.31 + CMP 40HX 的 Windows ReBAR
 
 [简体中文](#简体中文) | [English](#english)
 
 > [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 的非官方 Windows 分支。  
-> Unofficial Windows-focused fork of [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0.  
+> 这是 [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 的非官方 Windows 分支，改了两处：ReBAR 地址搜索从 4 GiB 改到 1 TiB，另加一个重建 UEFI 启动项的脚本。面向 ZX-X99 D3 V1.31 主板上的 CMP 40HX 8 GB。
+> Unofficial Windows fork of [Cyridd/cmpunlocker](https://github.com/Cyridd/cmpunlocker) v3.1.0 for the CMP 40HX 8 GB on a ZX-X99 D3 V1.31 board: ReBAR search now starts at 1 TiB instead of 4 GiB, plus a boot-entry repair script.
 > 源仓库 / Source: <https://github.com/kaeraierkaer-creator/CMP-Unlocker-For-ZX-X99D3-V1.31>
 
 ---
